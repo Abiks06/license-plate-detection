@@ -77,7 +77,13 @@ export function LiveStage({ source, onSighting, onError, onEnd, onPace }: Props)
         el.onerror = () => reject(new Error('This video can’t be played here. MP4 (H.264) and WebM work in most browsers.'));
       });
       setSize({ width: el.videoWidth, height: el.videoHeight });
-      if (live) await el.play();
+      if (!live) return;
+      await el.play();
+      if (source.kind === 'video') {
+        // Browsers hand over a video's picture only once it has shown one. From here on readLoop steps through it.
+        el.pause();
+        await seek(el, 0);
+      }
     }
 
     async function readLoop() {
@@ -90,8 +96,6 @@ export function LiveStage({ source, onSighting, onError, onEnd, onPace }: Props)
           call.current.onEnd();
           return;
         }
-        // A video waits for the reader, so no car is missed on a slow device.
-        if (source.kind === 'video') el.pause();
         try {
           const now = moment();
           const frame = await createImageBitmap(picture);
@@ -106,7 +110,8 @@ export function LiveStage({ source, onSighting, onError, onEnd, onPace }: Props)
           return;
         }
         if (source.kind === 'video') {
-          await step(el, 0.12);
+          // The video waits for the reader, so no car is missed on a slow device.
+          await seek(el, el.currentTime + 0.12);
         } else await new Promise((r) => requestAnimationFrame(r));
       }
     }
@@ -134,8 +139,8 @@ export function LiveStage({ source, onSighting, onError, onEnd, onPace }: Props)
   );
 }
 
-/** Moves a video forward and waits for the new frame. */
-function step(el: HTMLVideoElement, seconds: number): Promise<void> {
+/** Moves a video to a moment and waits for its picture. */
+function seek(el: HTMLVideoElement, to: number): Promise<void> {
   return new Promise((resolve) => {
     const done = () => {
       el.removeEventListener('seeked', done);
@@ -144,6 +149,6 @@ function step(el: HTMLVideoElement, seconds: number): Promise<void> {
     };
     const timer = setTimeout(done, 1500);
     el.addEventListener('seeked', done);
-    el.currentTime = Math.min(el.duration || Infinity, el.currentTime + seconds);
+    el.currentTime = Math.min(el.duration || Infinity, to);
   });
 }

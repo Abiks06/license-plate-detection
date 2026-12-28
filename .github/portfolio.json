@@ -1,19 +1,20 @@
 {
-  "name": "PlateSight: License Plate Recognition",
+  "name": "Gatebook: a vehicle logbook that writes itself",
   "featured": true,
   "highlights": [
-    "Reads license plate numbers entirely in the browser: a YOLO11 detector finds each plate, a vision-transformer reader turns it into text, and Ghana's plate formats correct the reading.",
-    "Reads 79% of 310 hand-labelled Ghanaian plates exactly, every character, end to end, with models never trained on a Ghanaian plate; format-aware decoding alone adds 4.5 points.",
-    "Detectors trained on a cloud GPU with a reproducible PyTorch/Ultralytics pipeline: 0.87–0.89 mAP@50 on 2,065 real-world photos, 0.95 on Ghanaian plates. INT8 was rejected by an accuracy gate; float16 weights halved downloads with no loss.",
-    "ONNX Runtime Web in Web Workers with WebGPU and WebAssembly, nothing uploaded; live webcam reading and one-click redaction."
+    "Reads Ghanaian number plates from a camera and logs each vehicle in and out, entirely in the browser: 94.2% of 208 held-out test plates read exactly, start to finish, up from 78.8% in version 1.",
+    "Pairs a reader trained from scratch on drawn plates with an open-source one, after a corner-finding network straightens the plate. Of 263 readings it called certain, 261 were right.",
+    "Follows plates across frames so a passing car is logged once, flags expected and blocked vehicles, and lets people correct what it doubts.",
+    "Works offline with nothing uploaded, checked by browser tests that also cover accessibility on desktop and phone sizes."
   ],
   "keywords": [
     "Python",
     "PyTorch",
-    "YOLO",
+    "Computer Vision",
     "OCR",
     "ONNX Runtime",
     "WebGPU",
+    "TypeScript",
     "React"
   ],
   "tracks": [
@@ -22,41 +23,43 @@
   ],
   "metrics": [
     {
-      "value": "79%",
-      "label": "of 310 hand-labelled Ghanaian plates read exactly, end to end",
+      "value": "94%",
+      "label": "of 208 held-out Ghanaian plates read exactly, start to finish",
       "headline": "Ghanaian plates read exactly"
     },
     {
-      "value": "0.95",
-      "label": "mAP@50 finding Ghanaian plates (0.87–0.89 on 2,065 real-world photos)"
+      "value": "261 of 263",
+      "label": "readings it called certain were correct"
     },
     {
-      "value": "13–50 ms",
-      "label": "to read a plate on the CPU with the fast reader"
+      "value": "10.6 MB",
+      "label": "for all four networks, run in the browser and offline"
     }
   ],
   "pipeline": [
-    "Photo or webcam",
-    "YOLO11 detector (WebGPU or WebAssembly)",
-    "Plate crop",
-    "Plate reader (WebAssembly)",
-    "Ghana format decoder"
+    "Camera, video or photo",
+    "Plate detector (YOLO11n)",
+    "Corner finder and straightening",
+    "Two independent readers",
+    "Ghana plate layouts",
+    "Frame-by-frame tracking",
+    "Logbook"
   ],
   "decisions": [
     {
-      "choice": "Float16 weights",
-      "over": "INT8 quantisation",
-      "because": "INT8 lost 10 points on real-world photos and was rejected by the accuracy gate; float16 halved the downloads with no measurable loss."
+      "choice": "Two small readers with equal say",
+      "over": "The better one alone",
+      "because": "They make different mistakes: together they read 94.2% of test plates, against 88.9% for the better one alone."
     },
     {
-      "choice": "Run the plate reader on the CPU",
-      "over": "WebGPU for every model",
-      "because": "At this size, GPU transfer overhead dominated: about 100 ms per plate on WebGPU against 13–50 ms on the CPU."
+      "choice": "Straighten each plate before reading",
+      "over": "Reading the detector's box",
+      "because": "It adds 13 points on the test plates."
     },
     {
-      "choice": "Pick the most probable reading that fits a Ghanaian plate pattern",
-      "over": "Each character slot's top guess",
-      "because": "The reader predicts slots independently and can put a letter in the year; format-aware decoding adds 4.5 points."
+      "choice": "Train on drawn plates",
+      "over": "Training on the 310 real Ghanaian ones",
+      "because": "There were too few to both train on and measure with, so they were kept for honest measurement."
     }
   ]
 }

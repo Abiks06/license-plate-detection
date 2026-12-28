@@ -39,18 +39,18 @@ test('the demo reads cars as they arrive, and leaves nothing behind', async ({ p
 test('flags listed vehicles, corrects a plate, and undoes a deletion', async ({ page }) => {
   await page.goto('/#lists');
   const blocked = page.locator('[data-list=blocked]');
-  await blocked.getByLabel('Plate').fill('gw613620');
+  await blocked.getByLabel('Plate').fill('gx123420');
   await blocked.getByLabel('Note').fill('Unpaid parking');
   await blocked.getByRole('button', { name: 'Add' }).click();
   await page.goto('/#log');
-  await page.getByLabel('Plate to write by hand').fill('GW 6136-21');
+  await page.getByLabel('Plate to write by hand').fill('GX 1234-21');
   await page.keyboard.press('Enter');
   await expect(page.locator('tbody tr')).toHaveCount(1);
   await page.getByRole('button', { name: /^Correct/ }).click();
-  await page.locator('td .plate-input').fill('GW 6136-20');
+  await page.locator('td .plate-input').fill('GX 1234-20');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('table')).toContainText('Unpaid parking');
-  await page.getByRole('button', { name: /^Delete GW/ }).click();
+  await page.getByRole('button', { name: /^Delete GX/ }).click();
   await expect(page.getByText('Nothing written yet.')).toBeVisible();
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(page.locator('tbody tr')).toHaveCount(1);
@@ -72,4 +72,12 @@ test('opens and reads with no connection after the first visit', async ({ page, 
   await page.reload();
   await page.locator('input[accept="image/*"]').first().setInputFiles(photo(1));
   await expect(page.locator('.found .plate')).toContainText(/GC\s*5572-22/);
+});
+
+test('reads a video, writing each car once', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('input[accept="video/*"]').setInputFiles('e2e/two-cars.webm');
+  await expect(page.locator('.ticker li')).toHaveCount(2, { timeout: 50_000 });
+  await expect(page.locator('.ticker')).toContainText(/GC\s*5572-22/);
+  await expect(page.locator('.ticker')).toContainText(/GW\s*4166-23/);
 });

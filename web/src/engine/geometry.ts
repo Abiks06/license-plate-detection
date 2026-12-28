@@ -73,10 +73,13 @@ function sample(data: ArrayLike<number>, width: number, height: number, channels
   return (at(x0, y0) * (1 - fx) + at(x1, y0) * fx) * (1 - fy) + (at(x0, y1) * (1 - fx) + at(x1, y1) * fx) * fy;
 }
 
-export function toGrey(rgba: ArrayLike<number>, width: number, height: number): Grey {
-  const data = new Float32Array(width * height);
-  for (let i = 0, p = 0; i < data.length; i++, p += 4) data[i] = 0.299 * rgba[p] + 0.587 * rgba[p + 1] + 0.114 * rgba[p + 2];
-  return { width, height, data };
+/** Splits a picture into red, green and blue planes. */
+export function toPlanes(rgba: ArrayLike<number>, width: number, height: number): Grey[] {
+  return [0, 1, 2].map((c) => {
+    const data = new Float32Array(width * height);
+    for (let i = 0, p = c; i < data.length; i++, p += 4) data[i] = rgba[p];
+    return { width, height, data };
+  });
 }
 
 /** Resizes part of an image (which may run past its edges), averaging several samples per pixel when shrinking. */
@@ -111,7 +114,16 @@ export function straighten(src: Grey, quad: Quad, width: number, height: number)
 
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
-/** The same in colour, for the log's picture of the plate. */
+/** The straightened plate as whole-number colour, with a little border, for the second reader. */
+export function colourFlat(planes: Grey[], quad: Quad, room: number, width: number, height: number): Uint8Array {
+  const cx = quad.reduce((s, p) => s + p.x, 0) / 4, cy = quad.reduce((s, p) => s + p.y, 0) / 4;
+  const wide = quad.map((p) => ({ x: cx + (p.x - cx) * room, y: cy + (p.y - cy) * room })) as Quad;
+  const out = new Uint8Array(width * height * 3);
+  planes.forEach((plane, c) => straighten(plane, wide, width, height).forEach((v, i) => (out[i * 3 + c] = Math.floor(v + 0.5))));
+  return out;
+}
+
+/** In colour and at a size worth looking at, for the log's picture of the plate. */
 export function picture(rgba: Uint8ClampedArray, srcWidth: number, srcHeight: number, quad: Quad, width = 240): Picture {
   const aspect = (distance(quad[0], quad[1]) + distance(quad[3], quad[2])) / (distance(quad[0], quad[3]) + distance(quad[1], quad[2]) || 1);
   const height = Math.round(width / clamp(aspect, 1.2, 5.2));

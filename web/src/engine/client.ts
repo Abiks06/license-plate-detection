@@ -130,20 +130,21 @@ export class Engine {
     if (!res.ok) throw new Error(`Could not download the model list (${res.status})`);
     const m = (this.models = (await res.json()) as Models);
     const WASM_SIZE = 13e6;
-    const total = m.detector.size + m.corners.size + m.reader.size + WASM_SIZE;
+    const total = m.detector.size + m.corners.size + m.reader.size + m.second.size + WASM_SIZE;
     let got = 0;
     const tick = (n: number) => {
       got += n;
       const progress = Math.min(0.99, got / total);
       if (this.state.status === 'loading' && progress - this.state.progress > 0.01) this.set({ status: 'loading', progress });
     };
-    const [wasm, detector, corners, reader] = await Promise.all([
+    const [wasm, detector, corners, reader, second] = await Promise.all([
       download(cpuWasm, tick),
       download(`/model/${m.detector.file}`, tick),
       download(`/model/${m.corners.file}`, tick),
       download(`/model/${m.reader.file}`, tick),
+      download(`/model/${m.second.file}`, tick),
     ]);
-    const parts = { type: 'start' as const, detector, corners, reader, input: m.detector.input };
+    const parts = { type: 'start' as const, detector, corners, reader, second, input: m.detector.input };
     const forced = new URLSearchParams(location.search).get('backend');
     const cpu = new Desk({ ...parts, backend: 'wasm', wasm });
     await cpu.ready;

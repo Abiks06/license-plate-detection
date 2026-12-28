@@ -37,11 +37,12 @@ export type Models = {
   detector: { file: string; size: number; input: number };
   corners: { file: string; size: number };
   reader: { file: string; size: number };
+  second: { file: string; size: number };
   scores: Record<string, number>;
 };
 
 export type ToWorker =
-  | { type: 'start'; backend: Backend; wasm: ArrayBuffer; detector: ArrayBuffer; corners: ArrayBuffer; reader: ArrayBuffer; input: number }
+  | { type: 'start'; backend: Backend; wasm: ArrayBuffer; detector: ArrayBuffer; corners: ArrayBuffer; reader: ArrayBuffer; second: ArrayBuffer; input: number }
   | { type: 'read'; id: number; image: ImageBitmap; mode: Mode };
 
 export type FromWorker =

@@ -33,7 +33,7 @@ it('moves to the graphics card when that is faster, and back to the processor wh
   vi.stubGlobal('createImageBitmap', async () => ({}));
   const file = { file: 'x', size: 1 };
   vi.stubGlobal('fetch', async (url: string) =>
-    url.endsWith('.json') ? Response.json({ detector: { ...file, input: 640 }, corners: file, reader: file, scores: {} }) : new Response(new Uint8Array(4)),
+    url.endsWith('.json') ? Response.json({ detector: { ...file, input: 640 }, corners: file, reader: file, second: file, scores: {} }) : new Response(new Uint8Array(4)),
   );
   const { Engine } = await import('./client');
   const engine = new Engine();

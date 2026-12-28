@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { cut, straighten } from './geometry';
-import { decode } from './grammar';
+import { colourFlat, cut, straighten } from './geometry';
+import { agree, decode } from './grammar';
 import type { Quad } from './types';
 import vectors from './vectors.json';
 
@@ -23,4 +23,12 @@ it('cuts and straightens exactly as the training code does', () => {
   close(cut(src, x, y, w, h, width, height).data, g.cut.out);
   const quad = g.straighten.quad.map(([qx, qy]) => ({ x: qx, y: qy })) as Quad;
   close(straighten(src, quad, g.straighten.size[0], g.straighten.size[1]), g.straighten.out);
+});
+
+it('prepares colour for the second reader, and weighs the two, exactly as the training code does', () => {
+  const planes = vectors.second.planes.map((p) => ({ ...src, data: Float32Array.from(p) }));
+  const quad = g.straighten.quad.map(([qx, qy]) => ({ x: qx, y: qy })) as Quad;
+  expect([...colourFlat(planes, quad, 1.06, 16, 8)]).toEqual(vectors.second.flat);
+  const both = agree(vectors.decoding[0].probs, vectors.decoding[1].probs);
+  vectors.second.agree.forEach((v, i) => expect(both[i]).toBeCloseTo(v, 4));
 });

@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "file": "detector-4079619fcd.onnx",
+    "size": 5406296,
+    "input": 640
+  },
+  "corners": {
+    "file": "corners-3395734934.onnx",
+    "size": 1145784
+  },
+  "reader": {
+    "file": "reader-e7112200c9.onnx",
+    "size": 1258778
+  },
+  "second": {
+    "file": "second-9e01f0d990.onnx",
+    "size": 2785484
+  },
+  "scores": {
+    "test": 0.9423,
+    "all": 0.9355,
+    "testBefore": 0.7885,
+    "allBefore": 0.7903,
+    "certain": 0.9924
+  }
+}

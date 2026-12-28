@@ -4,7 +4,7 @@ export type Mark = { key: string | number; quad: Quad; reading: Reading; settled
 
 /** Outlines plates along their true corners. Shares the picture's coordinate system, so it needs no measuring. */
 export function Overlay({ width, height, marks }: { width: number; height: number; marks: Mark[] }) {
-  const unit = Math.max(width, height) / 100;
+  const unit = Math.max(width, height) / 85;
   return (
     <svg className="overlay" viewBox={`0 0 ${width} ${height}`} aria-hidden>
       {marks.map(({ key, quad, reading, settled }) => {

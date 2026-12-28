@@ -24,6 +24,18 @@ export function pretty(text: string, kind: PlateKind): string {
   return text;
 }
 
+/** Two readers' opinions with equal say: the normalised geometric mean, position by position. */
+export function agree(a: ArrayLike<number>, b: ArrayLike<number>): Float32Array {
+  const N = ALPHABET.length;
+  const out = new Float32Array(a.length);
+  for (let s = 0; s < a.length; s += N) {
+    let sum = 0;
+    for (let i = s; i < s + N; i++) sum += out[i] = Math.sqrt(Math.max(a[i], 1e-5) * Math.max(b[i], 1e-5));
+    for (let i = s; i < s + N; i++) out[i] /= sum;
+  }
+  return out;
+}
+
 /** probs: SLOTS rows of ALPHABET probabilities. */
 export function decode(probs: ArrayLike<number>): Reading {
   const logp = Float64Array.from({ length: SLOTS * N }, (_, i) => Math.log(Math.max(probs[i], 1e-7)));

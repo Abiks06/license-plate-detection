@@ -15,6 +15,8 @@ from .grammar import Reading, decode
 from .nets import FLAT, LOOSE, MARGIN
 
 CROP = (192, 128)
+COLOUR = (64, 128)  # what the second reader was trained on
+ROOM = 1.06  # it likes a little border around the plate
 SURE, MAYBE, PROOF = 0.35, 0.12, 0.9
 Net = Callable[[np.ndarray], np.ndarray]
 
@@ -95,27 +97,44 @@ def detect(image: np.ndarray, net: Net, size: int = 640, threshold: float = MAYB
     return kept[:24]
 
 
-def read_boxes(image: np.ndarray, boxes: list[tuple], corners: Net, reader: Net) -> list[tuple[np.ndarray, np.ndarray]]:
+def agree(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """Two readers' opinions with equal say: the normalised geometric mean, position by position."""
+    p = np.sqrt(np.maximum(a, 1e-5) * np.maximum(b, 1e-5))
+    return p / p.sum(-1, keepdims=True)
+
+
+def colour_flat(channels: list[np.ndarray], quad: np.ndarray, size: tuple[int, int] = COLOUR) -> np.ndarray:
+    """The straightened plate in colour for the second reader, as whole numbers."""
+    middle = quad.mean(0)
+    wide = middle + (quad - middle) * ROOM
+    return np.stack([np.floor(straighten(c, wide, size) + 0.5) for c in channels], -1).astype(np.uint8)
+
+
+def read_boxes(image: np.ndarray, boxes: list[tuple], corners: Net, reader: Net, second: Net | None = None) -> list[tuple[np.ndarray, np.ndarray]]:
     """[(quad in image pixels, character probabilities)] for each box."""
     if not boxes:
         return []
-    grey = image.astype(np.float32) @ np.array([0.299, 0.587, 0.114], np.float32)
-    k, crops = 1 + 2 * MARGIN, []
+    rgb = image.astype(np.float32)
+    k, colours, crops = 1 + 2 * MARGIN, [], []
     for x, y, w, h in boxes:
-        crops.append(cut(grey, x - w * MARGIN, y - h * MARGIN, w * k, h * k, *CROP))
-    loose = np.stack([cut(c, 0, 0, *CROP, LOOSE[1], LOOSE[0]) for c in crops])[:, None]
+        c = [cut(rgb[:, :, i], x - w * MARGIN, y - h * MARGIN, w * k, h * k, *CROP) for i in range(3)]
+        colours.append(c)
+        crops.append(0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2])
+    loose = np.stack([cut(c, 0, 0, *CROP, LOOSE[1], LOOSE[0]) for c in crops])[:, None].astype(np.float32)
     m = MARGIN / k
     plain = np.array([[m, m], [1 - m, m], [1 - m, 1 - m], [m, 1 - m]]) * CROP
     quads = [q if sound(q) else plain for q in corners(loose).astype(float) * CROP]
-    probs = reader(np.stack([straighten(c, q) for c, q in zip(crops, quads)])[:, None])
+    probs = reader(np.stack([straighten(c, q) for c, q in zip(crops, quads)])[:, None].astype(np.float32))
+    if second:
+        probs = agree(probs, second(np.stack([colour_flat(c, q) for c, q in zip(colours, quads)])).reshape(probs.shape))
     back = [np.array([x - w * MARGIN, y - h * MARGIN]) + q / CROP * (w * k, h * k) for (x, y, w, h), q in zip(boxes, quads)]
     return list(zip(back, probs))
 
 
-def read(image: np.ndarray, detector: Net, corners: Net, reader: Net, found: list | None = None) -> list[Found]:
+def read(image: np.ndarray, detector: Net, corners: Net, reader: Net, second: Net | None = None, found: list | None = None) -> list[Found]:
     found = detect(image, detector) if found is None else found
     out: list[Found] = []
-    for (box, score), (quad, probs) in zip(found, read_boxes(image, [b for b, _ in found], corners, reader)):
+    for (box, score), (quad, probs) in zip(found, read_boxes(image, [b for b, _ in found], corners, reader, second)):
         r = decode(probs)
         # A faint detection counts only if it can be read as a Ghanaian plate.
         if score < SURE and (r.kind == "other" or min(r.chars) < 0.5 or r.confidence < PROOF):

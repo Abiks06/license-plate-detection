@@ -10,10 +10,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
     await page.addInitScript(() => localStorage.setItem('gatebook.used', '1'));
     await page.goto('/#lists');
-    await page.locator('[data-list=blocked]').getByLabel('Plate').fill('GW 6136-20');
+    await page.locator('[data-list=blocked]').getByLabel('Plate').fill('GX 1234-20');
     await page.locator('[data-list=blocked]').getByRole('button', { name: 'Add' }).click();
     await page.goto('/#log');
-    await page.getByLabel('Plate to write by hand').fill('GW 6136-20');
+    await page.getByLabel('Plate to write by hand').fill('GX 1234-20');
     await page.keyboard.press('Enter');
     await expect(page.locator('tbody tr')).toHaveCount(1);
     for (const name of ['gate', 'log', 'lists', 'redact', 'about']) {

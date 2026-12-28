@@ -1,12 +1,13 @@
 # Training Gatebook's networks
 
-Three networks run in the app.
+Four networks run in the app.
 
 | | Job | Input | Parameters | Trained here |
 | :-- | :-- | :-- | :-- | :-- |
 | Detector | finds plates in the picture | 640 × 640 colour | 2.6 M (YOLO11n) | in version 1, on a cloud GPU |
 | Corner finder | finds a plate's four corners | 96 × 64 grey | 0.57 M | yes, from scratch, in minutes on a laptop CPU |
-| Reader | reads the straightened plate | 144 × 48 grey | 0.62 M | yes, from scratch, about an hour and a quarter on a laptop CPU |
+| Reader | reads the straightened plate | 144 × 48 grey | 0.62 M | yes, from scratch, 75 minutes on a laptop CPU |
+| Second reader | reads it again, independently | 128 × 64 colour | CCT-S | no: [fast-plate-ocr](https://github.com/ankandrew/fast-plate-ocr) (MIT) |
 
 Run everything from the repository root. On Linux or macOS, replace `training/.venv/Scripts/python` with `training/.venv/bin/python`.
 
@@ -38,6 +39,10 @@ training/.venv/Scripts/python training/label_real.py --splits train
 - **development**, 102 plates of 40 vehicles, for choosing settings;
 - **test**, 208 plates of 71 vehicles, for the score.
 
+**The second reader.** Install `fast-plate-ocr[onnx]`, load `cct-s-v2-global-model` once so it downloads, and convert its weights to float16, or take the converted file from tag `v1` (`web/public/model/plate-reader.fp16.onnx`). Save it as `data/fast-plate-ocr/cct-s-v2-global.fp16.onnx`.
+
+**The detector.** Copy [`detector-*.onnx`](../web/public/model) as served; `export.py` leaves it alone.
+
 ## Train, choose settings, export, score
 
 ```bash
@@ -46,6 +51,7 @@ training/.venv/Scripts/python training/train.py reader --minutes 75
 training/.venv/Scripts/python training/evaluate.py --checkpoints --tune   # development plates only
 training/.venv/Scripts/python training/export.py                          # ONNX files, test vectors
 training/.venv/Scripts/python training/evaluate.py                        # scores the files the app serves
+training/.venv/Scripts/python training/evaluate.py --ablate               # what each part adds
 training/.venv/Scripts/python training/export.py                          # puts the scores in the app
 ```
 

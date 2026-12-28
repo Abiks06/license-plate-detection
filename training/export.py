@@ -18,7 +18,8 @@ from onnx import TensorProto, helper, numpy_helper
 
 from gatebook.grammar import SLOTS, bare, decode, encode, sample
 from gatebook.nets import FLAT, LOOSE, CornerFinder, Reader
-from gatebook.pipeline import cut, onnx_net, straighten, torch_net
+from evaluate import SECOND
+from gatebook.pipeline import agree, colour_flat, cut, onnx_net, straighten, torch_net
 
 OUT, RUNS = Path("web/public/model"), Path("runs/gatebook")
 VECTORS = Path("web/src/engine/vectors.json")
@@ -79,12 +80,19 @@ def vectors() -> None:
         decoding.append({"probs": probs.flatten().tolist(), "text": r.text, "kind": r.kind, "confidence": round(r.confidence, 5)})
     picture = np.round(nrng.uniform(0, 255, (12, 20)))
     quad = np.array([[3.0, 2.0], [17.5, 1.0], [18.0, 9.5], [2.0, 11.0]])
+    planes = [np.round(nrng.uniform(0, 255, (12, 20))) for _ in range(3)]
+    x, y = decoding[0]["probs"], decoding[1]["probs"]
     geometry = {
         "width": 20, "height": 12, "data": picture.flatten().tolist(),
         "cut": {"args": [-2.5, 1.25, 21, 10, 7, 4], "out": np.round(cut(picture, -2.5, 1.25, 21, 10, 7, 4), 3).flatten().tolist()},
         "straighten": {"quad": quad.tolist(), "size": [9, 5], "out": np.round(straighten(picture, quad, (5, 9)), 3).flatten().tolist()},
     }
-    VECTORS.write_text(json.dumps({"decoding": decoding, "geometry": geometry}) + "\n")
+    second = {
+        "planes": [p.flatten().tolist() for p in planes],
+        "flat": colour_flat(planes, quad, (8, 16)).flatten().tolist(),
+        "agree": np.round(agree(np.array(x).reshape(SLOTS, 37), np.array(y).reshape(SLOTS, 37)), 5).flatten().tolist(),
+    }
+    VECTORS.write_text(json.dumps({"decoding": decoding, "geometry": geometry, "second": second}) + "\n")
     print(f"{VECTORS}: {len(decoding)} readings, e.g. {[bare(d['text']) for d in decoding[:4]]}")
 
 
@@ -95,6 +103,7 @@ def main() -> None:
         "detector": {"file": detector.name, "size": detector.stat().st_size, "input": 640},
         "corners": export(CornerFinder(), "corners", LOOSE),
         "reader": export(Reader(), "reader", FLAT),
+        "second": publish("second", SECOND.read_bytes()),
         "scores": {},
     }
     results = Path("training/results.json")
@@ -104,6 +113,7 @@ def main() -> None:
             models["scores"] = {
                 "test": r["gatebook"]["test"]["exact"], "all": r["gatebook"]["all"]["exact"],
                 "testBefore": r["previous_version"]["test"]["exact"], "allBefore": r["previous_version"]["all"]["exact"],
+                "certain": round(r["gatebook"]["certain_and_right"] / r["gatebook"]["called_certain"], 4),
             }
     (OUT / "models.json").write_text(json.dumps(models, indent=2) + "\n")
     vectors()

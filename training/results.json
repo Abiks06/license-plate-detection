@@ -1,0 +1,98 @@
+{
+  "previous_version": {
+    "all": {
+      "plates": 310,
+      "cars": 111,
+      "exact": 0.7903,
+      "per_car": 0.7609,
+      "wrong_characters": 0.0849
+    },
+    "dev": {
+      "plates": 102,
+      "cars": 40,
+      "exact": 0.7941,
+      "per_car": 0.7777,
+      "wrong_characters": 0.1226
+    },
+    "test": {
+      "plates": 208,
+      "cars": 71,
+      "exact": 0.7885,
+      "per_car": 0.7514,
+      "wrong_characters": 0.0665
+    }
+  },
+  "previous_version_fast_mode": {
+    "all": {
+      "plates": 310,
+      "cars": 111,
+      "exact": 0.7677,
+      "per_car": 0.7193,
+      "wrong_characters": 0.0957
+    },
+    "dev": {
+      "plates": 102,
+      "cars": 40,
+      "exact": 0.7451,
+      "per_car": 0.7125,
+      "wrong_characters": 0.1315
+    },
+    "test": {
+      "plates": 208,
+      "cars": 71,
+      "exact": 0.7788,
+      "per_car": 0.7231,
+      "wrong_characters": 0.0782
+    }
+  },
+  "gatebook": {
+    "dev": {
+      "plates": 102,
+      "cars": 40,
+      "exact": 0.9216,
+      "per_car": 0.9313,
+      "wrong_characters": 0.0721
+    },
+    "test": {
+      "plates": 208,
+      "cars": 71,
+      "exact": 0.9423,
+      "per_car": 0.9057,
+      "wrong_characters": 0.0369
+    },
+    "all": {
+      "plates": 310,
+      "cars": 111,
+      "exact": 0.9355,
+      "per_car": 0.9149,
+      "wrong_characters": 0.0484
+    },
+    "found": 0.9548,
+    "rescued_by_reading": 4,
+    "called_certain": 263,
+    "certain_and_right": 261,
+    "faint_boxes_accepted_elsewhere": 0
+  },
+  "ablation": {
+    "own reader only": {
+      "dev": 0.7549,
+      "test": 0.726,
+      "all": 0.7355
+    },
+    "second reader only": {
+      "dev": 0.8431,
+      "test": 0.8894,
+      "all": 0.8742
+    },
+    "both, not straightened": {
+      "dev": 0.8431,
+      "test": 0.8125,
+      "all": 0.8226
+    },
+    "both, straightened": {
+      "dev": 0.9216,
+      "test": 0.9423,
+      "all": 0.9355
+    }
+  }
+}

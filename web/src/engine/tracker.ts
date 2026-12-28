@@ -179,7 +179,7 @@ function affinity(m: Memory, p: FoundPlate, now: number): number {
   const ratio = p.box.w / m.box.w;
   if (ratio < 0.4 || ratio > 2.5) return 0;
   if (same && near) return 1 + iou;
-  // Two confident, different readings are two cars, however close together.
-  if (m.reading.confidence > 0.93 && p.reading.confidence > 0.93 && lookalikeDistance(m.reading.text, p.reading.text) > 2 && iou < 0.5) return 0;
+  // Two confident, different readings are two cars, even in the very same spot: the next one has pulled up.
+  if (m.reading.confidence > 0.85 && p.reading.confidence > 0.85 && lookalikeDistance(m.reading.text, p.reading.text) > 2) return 0;
   return iou > 0.1 ? iou : 0;
 }

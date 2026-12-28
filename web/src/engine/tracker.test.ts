@@ -46,6 +46,12 @@ describe('Tracker', () => {
     expect(out.map((s) => !!s.again)).toEqual([false, true, true]);
   });
 
+  it('notices when the next car stops exactly where the last one stood', () => {
+    const t = new Tracker();
+    const out = Array.from({ length: 12 }, (_, i) => t.update([plate(i < 6 ? 'GG309617' : 'GW613620', 0)], i * 150)).flat();
+    expect(out.map((s) => s.reading.text)).toEqual(['GG 3096-17', 'GW 6136-20']);
+  });
+
   it('keeps two cars apart', () => {
     const t = new Tracker();
     const out = Array.from({ length: 5 }, (_, i) => t.update([plate('GR396621', i * 4), plate('AS227218', 400 - i * 4)], i * 100)).flat();

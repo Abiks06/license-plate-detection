@@ -43,6 +43,11 @@ class Reading:
     confidence: float  # mean probability of the chosen characters
     chars: list[float]  # one probability per character, spaces and hyphens left out
 
+    @property
+    def sure(self) -> bool:
+        """The app's rule for writing a plate down without asking for a check (isSure in tracker.ts)."""
+        return self.kind != "other" and self.confidence >= 0.9 and min(self.chars) >= 0.6
+
 
 def bare(text: str) -> str:
     return "".join(c for c in text.upper() if c.isalnum())

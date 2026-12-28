@@ -33,7 +33,7 @@ export function AboutPage() {
           <tr><th scope="row">All 310 labelled plates, start to finish</th><td>{pct(s.all)}</td><td>{pct(s.allBefore)}</td></tr>
         </tbody>
       </table>
-      <p>These are single photos. On live video Gatebook combines every frame of a passing car, which corrects many single-frame slips. Characters it isn’t sure of are underlined. Very blurred, dirty or steeply angled plates can still be misread, so check before you act on a reading.</p>
+      <p>These are single photos. On live video Gatebook combines every frame of a passing car, which corrects many single-frame slips. Characters it isn’t sure of are underlined{s.certain ? `; readings it was certain of were right ${pct(s.certain)} of the time` : ''}. Very blurred, dirty or steeply angled plates can still be misread, so check before you act on a reading.</p>
 
       <h2>The plates it knows</h2>
       <ul className="formats">
@@ -45,7 +45,7 @@ export function AboutPage() {
       <p>Other countries’ plates are read as printed.</p>
 
       <h2>Behind it</h2>
-      <p>Three small neural networks run in your browser: one finds plates, one finds each plate’s four corners, and one reads the straightened plate. {state.status === 'ready' && (state.backend === 'webgpu' ? 'On this device the first one is using your graphics card.' : 'On this device they are using the processor.')} The last two were trained from scratch for this project on drawn Ghanaian plates and real photos.</p>
+      <p>Four small neural networks run in your browser. One finds plates, one finds each plate’s four corners, and two read the straightened plate independently, so each can catch the other’s mistakes. {state.status === 'ready' && (state.backend === 'webgpu' ? 'On this device the first one uses your graphics card.' : 'On this device they use the processor.')} The corner finder and the first reader were trained from scratch for this project, mostly on drawn Ghanaian plates. The second reader is <a href="https://github.com/ankandrew/fast-plate-ocr">fast-plate-ocr</a>, an open-source model for plates from many countries.</p>
       <p><a href="https://github.com/Abiks06/license-plate-detection">Source code, training and full results</a></p>
     </article>
   );

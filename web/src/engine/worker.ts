@@ -4,8 +4,8 @@
 import cpuLoader from 'onnxruntime-web/ort-wasm-simd-threaded.mjs?url';
 import gpuLoader from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.mjs?url';
 import type { InferenceSession, Tensor } from 'onnxruntime-web/wasm';
-import { cut, fit, overlap, picture, soundQuad, straighten, thin, toBoxes, toGrey } from './geometry';
-import { ALPHABET, SLOTS, decode } from './grammar';
+import { colourFlat, cut, fit, overlap, picture, soundQuad, straighten, thin, toBoxes, toPlanes } from './geometry';
+import { ALPHABET, SLOTS, agree, decode } from './grammar';
 import { groundOf } from './ground';
 import type { Backend, Box, FoundPlate, FromWorker, Mode, Quad, ToWorker } from './types';
 
@@ -16,6 +16,8 @@ const MARGIN = 0.15;
 const CROP = { w: 192, h: 128 };
 const LOOSE = { w: 96, h: 64 };
 const FLAT = { w: 144, h: 48 };
+const COLOUR = { w: 128, h: 64 };
+const ROOM = 1.06;
 
 // A box above SURE is a plate. Between MAYBE and SURE it counts only if it can be read as one.
 const SURE = 0.35;
@@ -23,7 +25,7 @@ const MAYBE = 0.12;
 const PROOF = 0.9;
 
 let ort: typeof import('onnxruntime-web/wasm');
-let detector: InferenceSession, corners: InferenceSession, reader: InferenceSession;
+let detector: InferenceSession, corners: InferenceSession, reader: InferenceSession, second: InferenceSession;
 let size = 640;
 let square: OffscreenCanvas;
 let input: Float32Array;
@@ -43,18 +45,20 @@ async function start(m: Extract<ToWorker, { type: 'start' }>) {
   const open = (bytes: ArrayBuffer, provider: Backend) =>
     ort.InferenceSession.create(new Uint8Array(bytes), { executionProviders: [provider], graphOptimizationLevel: 'all', logSeverityLevel: 3 });
   detector = await open(m.detector, m.backend);
-  // The two small networks stay on the CPU: moving a plate to the GPU and back costs more than reading it.
+  // The small networks stay on the CPU: moving a plate to the GPU and back costs more than reading it.
   corners = await open(m.corners, 'wasm');
   reader = await open(m.reader, 'wasm');
+  second = await open(m.second, 'wasm');
   // First runs compile kernels and shaders; do that before anyone is waiting.
   await run(detector, input, [1, 3, size, size]);
   await run(corners, new Float32Array(LOOSE.w * LOOSE.h), [1, 1, LOOSE.h, LOOSE.w]);
   await run(reader, new Float32Array(FLAT.w * FLAT.h), [1, 1, FLAT.h, FLAT.w]);
+  await run(second, new Uint8Array(COLOUR.w * COLOUR.h * 3), [1, COLOUR.h, COLOUR.w, 3]);
   post({ type: 'ready', backend: m.backend });
 }
 
-async function run(session: InferenceSession, data: Float32Array, dims: number[]): Promise<Tensor> {
-  const out = await session.run({ [session.inputNames[0]]: new ort.Tensor('float32', data, dims) });
+async function run(session: InferenceSession, data: Float32Array | Uint8Array, dims: number[]): Promise<Tensor> {
+  const out = await session.run({ [session.inputNames[0]]: data instanceof Uint8Array ? new ort.Tensor('uint8', data, dims) : new ort.Tensor('float32', data, dims) });
   return out[session.outputNames[0]];
 }
 
@@ -117,17 +121,19 @@ async function read(image: ImageBitmap, mode: Mode) {
 
   const n = boxes.length;
   const patches = boxes.map((b) => grab(image, b));
-  const crops = patches.map((p, i) => {
+  const colours = patches.map((p, i) => {
     const b = boxes[i];
     const x = (b.x - b.w * MARGIN - p.x) * p.sx, y = (b.y - b.h * MARGIN - p.y) * p.sy;
-    return cut(toGrey(p.rgba, p.width, p.height), x, y, b.w * (1 + 2 * MARGIN) * p.sx, b.h * (1 + 2 * MARGIN) * p.sy, CROP.w, CROP.h);
+    return toPlanes(p.rgba, p.width, p.height).map((plane) => cut(plane, x, y, b.w * (1 + 2 * MARGIN) * p.sx, b.h * (1 + 2 * MARGIN) * p.sy, CROP.w, CROP.h));
   });
+  const crops = colours.map(([r, g, b]) => ({ ...r, data: r.data.map((v, i) => 0.299 * v + 0.587 * g.data[i] + 0.114 * b.data[i]) }));
 
   const loose = new Float32Array(n * LOOSE.w * LOOSE.h);
   crops.forEach((c, i) => loose.set(cut(c, 0, 0, CROP.w, CROP.h, LOOSE.w, LOOSE.h).data, i * LOOSE.w * LOOSE.h));
   const found = (await run(corners, loose, [n, 1, LOOSE.h, LOOSE.w])).data as Float32Array;
 
   const flat = new Float32Array(n * FLAT.w * FLAT.h);
+  const colourFlats = new Uint8Array(n * COLOUR.w * COLOUR.h * 3);
   const quads = crops.map((c, i) => {
     const at = (k: number) => ({ x: found[i * 8 + 2 * k] * CROP.w, y: found[i * 8 + 2 * k + 1] * CROP.h });
     let quad: Quad = [at(0), at(1), at(2), at(3)];
@@ -137,6 +143,7 @@ async function read(image: ImageBitmap, mode: Mode) {
       quad = [{ x: l, y: t }, { x: r, y: t }, { x: r, y: b }, { x: l, y: b }];
     }
     flat.set(straighten(c, quad, FLAT.w, FLAT.h), i * FLAT.w * FLAT.h);
+    colourFlats.set(colourFlat(colours[i], quad, ROOM, COLOUR.w, COLOUR.h), i * COLOUR.w * COLOUR.h * 3);
     const b = boxes[i];
     const back = (p: { x: number; y: number }) => ({
       x: b.x - b.w * MARGIN + (p.x / CROP.w) * b.w * (1 + 2 * MARGIN),
@@ -144,7 +151,10 @@ async function read(image: ImageBitmap, mode: Mode) {
     });
     return quad.map(back) as Quad;
   });
-  const probs = (await run(reader, flat, [n, 1, FLAT.h, FLAT.w])).data as Float32Array;
+  // Two readers that make different mistakes: each catches much of what the other gets wrong.
+  const mine = (await run(reader, flat, [n, 1, FLAT.h, FLAT.w])).data as Float32Array;
+  const other = (await run(second, colourFlats, [n, COLOUR.h, COLOUR.w, 3])).data as Float32Array;
+  const probs = agree(mine, other);
 
   const per = SLOTS * ALPHABET.length;
   const plates: FoundPlate[] = [];

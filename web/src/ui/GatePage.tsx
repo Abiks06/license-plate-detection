@@ -156,7 +156,7 @@ export function GatePage({ shown }: { shown: boolean }) {
       <section className="today" aria-labelledby="today">
         <header>
           <h2 id="today">{demo ? 'Demo log' : 'Today at the gate'}</h2>
-          <p>{[recent.length > 0 && `${visits.filter(onSite).length} on site`, pace && live && speed(pace)].filter(Boolean).join(' · ')}</p>
+          <p>{[recent.length > 0 && `${visits.filter(onSite).length} on site`, pace && live && speed(pace)].filter(Boolean).join(', ')}</p>
         </header>
         {recent.length ? (
           <ol className="ticker">
