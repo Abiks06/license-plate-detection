@@ -1,16 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GH">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PlateSight · On-device license plate reader</title>
-    <meta name="description" content="Reads license plate numbers entirely in your browser, tuned for Ghanaian plates: YOLO11 finds each plate and a plate reader turns it into text. Works on photos or live from your webcam, with one-click redaction. Nothing is uploaded." />
-    <meta name="theme-color" content="#0a0b0d" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <!-- The hero demo's first image is the desktop LCP; JS would only discover it after samples.json. -->
-    <link rel="preload" href="/samples/sample-101-hero.webp" as="image" type="image/webp" fetchpriority="high" media="(min-width: 1024px)" />
-    <link rel="preload" href="/samples/samples.json" as="fetch" crossorigin="anonymous" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Gatebook: the vehicle logbook that writes itself</title>
+    <meta name="description" content="Point a camera at the gate and Gatebook reads each number plate and writes the vehicle in and out. Built for Ghanaian plates, including the 2027 design. Works offline, and nothing leaves your device." />
+    <meta name="theme-color" content="#004d32" />
+    <meta property="og:title" content="Gatebook" />
+    <meta property="og:description" content="The vehicle logbook that writes itself. Reads Ghanaian number plates on your device." />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="preload" href="/model/models.json" as="fetch" crossorigin="anonymous" />
   </head>
   <body>

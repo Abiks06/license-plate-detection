@@ -1,53 +1,38 @@
-import tailwindcss from '@tailwindcss/vite'
-import react from '@vitejs/plugin-react'
-import { readFileSync, writeFileSync } from 'node:fs'
-import { defineConfig, type Plugin } from 'vite'
+import react from '@vitejs/plugin-react';
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { type Plugin, defineConfig } from 'vite';
 
-// Cross-origin isolation unlocks SharedArrayBuffer, which multi-threaded
-// ONNX Runtime WebAssembly needs. vercel.json sends the same headers in production.
-const isolation = {
-  'Cross-Origin-Opener-Policy': 'same-origin',
-  'Cross-Origin-Embedder-Policy': 'require-corp',
-}
+// The headers production sends, so dev and preview catch anything they would block.
+// Cross-origin isolation is what lets the reading engine use several CPU threads.
+type Header = { key: string; value: string };
+const vercel = JSON.parse(readFileSync(new URL('./vercel.json', import.meta.url), 'utf8')) as { headers: { headers: Header[] }[] };
+const headers = Object.fromEntries(vercel.headers[0].headers.map((h) => [h.key, h.value]));
+const { 'Content-Security-Policy': _, ...devHeaders } = headers; // hot reload needs inline scripts
 
-// Same policy as vercel.json, so `vite preview` catches anything the CSP would block in production.
-const vercel = JSON.parse(readFileSync(new URL('./vercel.json', import.meta.url), 'utf8')) as {
-  headers: { source: string; headers: { key: string; value: string }[] }[]
-}
-const csp = vercel.headers[0].headers.find((h) => h.key === 'Content-Security-Policy')!.value
-
-/**
- * Adds a <link rel="preload"> for the first model (named in models.json) to the built
- * index.html, so it starts downloading while the HTML is parsed. The runtime isn't
- * preloaded: which build to fetch (WebGPU or CPU) depends on the device, so
- * src/lib/runtime.ts starts that download as soon as the app's JavaScript runs.
- */
-function preloadDetector(): Plugin {
+/** Fills the service worker's list of files to keep for offline use. */
+function offline(): Plugin {
   return {
-    name: 'preload-detector',
+    name: 'offline',
     apply: 'build',
     closeBundle() {
-      const dist = new URL('./dist/', import.meta.url)
-      const manifest = JSON.parse(readFileSync(new URL('model/models.json', dist), 'utf8')) as { variants: Record<string, { file: string }> }
-      const first = (manifest.variants.fast ?? manifest.variants.accurate)?.file
-      if (!first) return
-      const link = `<link rel="preload" href="/model/${first}" as="fetch" crossorigin="anonymous" fetchpriority="low" />`
-      const htmlPath = new URL('index.html', dist)
-      writeFileSync(htmlPath, readFileSync(htmlPath, 'utf8').replace('</head>', `    ${link}\n  </head>`))
+      const dist = new URL('./dist/', import.meta.url);
+      const list = (dir: string) => readdirSync(new URL(dir, dist)).map((f) => `/${dir}${f}`);
+      // The GPU runtime and photos are cached when first used; everything else is needed to open the gate offline.
+      const files = ['/', '/manifest.webmanifest', '/icon.svg', ...list('assets/').filter((f) => !f.includes('asyncify')), ...list('model/')];
+      const html = readFileSync(new URL('index.html', dist));
+      const version = createHash('sha256').update(html).update(files.join()).update(readFileSync(new URL('model/models.json', dist))).digest('hex').slice(0, 12);
+      const sw = new URL('sw.js', dist);
+      writeFileSync(sw, readFileSync(sw, 'utf8').replace("'__VERSION__'", JSON.stringify(version)).replace("['__FILES__']", JSON.stringify(files)));
     },
-  }
+  };
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), preloadDetector()],
-  server: { headers: isolation },
-  preview: { headers: { ...isolation, 'Content-Security-Policy': csp } },
+  plugins: [react(), offline()],
+  server: { headers: devHeaders },
+  preview: { headers },
   worker: { format: 'es' },
-  // ORT ships its own wasm loader; pre-bundling it breaks the asset URLs.
-  optimizeDeps: { exclude: ['onnxruntime-web'] },
-  build: {
-    target: 'es2022',
-    // Never inline fonts as data: URLs; the CSP only allows fonts from our own origin.
-    assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined),
-  },
-})
+  optimizeDeps: { exclude: ['onnxruntime-web'] }, // it loads its own wasm by URL
+  build: { target: 'es2022', assetsInlineLimit: 0 },
+});

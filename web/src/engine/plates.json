@@ -1,0 +1,31 @@
+{
+  "alphabet": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_",
+  "slots": 10,
+  "years": [9, 27],
+  "regions": {
+    "Greater Accra": ["GB", "GC", "GE", "GG", "GH", "GL", "GM", "GN", "GR", "GS", "GT", "GW", "GX", "GY"],
+    "Ashanti": ["AC", "AE", "AK", "AP", "AS", "AW"],
+    "Bono": ["BA", "BR", "BW"],
+    "Bono East": ["BT"],
+    "Central": ["CR"],
+    "Eastern": ["EN", "ER", "ES"],
+    "Northern": ["NR"],
+    "Upper East": ["UE"],
+    "Upper West": ["UW"],
+    "Volta": ["VA", "VD", "VR"],
+    "Western": ["WR", "WT"]
+  },
+  "services": {
+    "GA": "Ghana Armed Forces",
+    "GP": "Ghana Police",
+    "FS": "Fire Service",
+    "PS": "Prisons Service",
+    "GV": "Government",
+    "CD": "Diplomatic",
+    "DV": "Not yet registered (DV)"
+  },
+  "letterYears": { "P": 1998, "Q": 1999, "R": 2000, "S": 2001, "T": 2002, "U": 2003, "V": 2004, "W": 2005, "X": 2006, "Y": 2007, "Z": 2008 },
+  "unknownRegion": -2,
+  "kindPrior": { "year": 0, "letter": -1, "office": -4, "bike": -3 },
+  "foreignMargin": 9
+}

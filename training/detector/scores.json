@@ -1,0 +1,19 @@
+{
+  "model": "YOLO11n, one class, 640 px",
+  "in_the_wild": {
+    "photos": 2065,
+    "plates": 2843,
+    "mAP50": 0.873,
+    "mAP50_95": 0.583,
+    "precision": 0.945,
+    "recall": 0.821
+  },
+  "ghana": {
+    "photos": 321,
+    "plates": 380,
+    "mAP50": 0.9561,
+    "mAP50_95": 0.6324,
+    "precision": 0.9476,
+    "recall": 0.9039
+  }
+}

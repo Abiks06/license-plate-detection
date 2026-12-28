@@ -1,8 +1,7 @@
-# Install PyTorch first for your platform (https://pytorch.org/get-started/locally/).
-# CPU only:  pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-ultralytics>=8.3,<9
-# Only for --open-images (adds Open Images V7 data); heavy, so not needed for CPU runs.
-# fiftyone>=1.0
+# Install PyTorch first: https://pytorch.org/get-started/locally/
+# CPU only:  pip install torch --index-url https://download.pytorch.org/whl/cpu
+numpy>=2
+opencv-python-headless>=4.10
+pillow>=11
 onnx>=1.17
 onnxruntime>=1.20
-onnxslim>=0.1
