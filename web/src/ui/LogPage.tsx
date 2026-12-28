@@ -5,6 +5,7 @@ import { store } from '../log/store';
 import { type GateMode, type Visit, duration, eventTime, lookUp, onSite, toCsv } from '../log/visits';
 import { clock, dayName, save, useBlobUrl, useBook, useNow } from './hooks';
 import { EditablePlate } from './Plate';
+import { TaxiMark } from './Taxi';
 import { toast } from './Toast';
 
 type Filter = 'all' | 'inside' | 'check';
@@ -42,7 +43,10 @@ export function LogPage() {
     <div className="page">
       <header className="page-head">
         <h1>Log</h1>
-        <p>{mine.length ? `${mine.length} ${mine.length === 1 ? 'visit' : 'visits'}, ${mine.filter(onSite).length} on site now` : ''}</p>
+        {mine.length > 0 && <p>{`${mine.length} ${mine.length === 1 ? 'visit' : 'visits'}, ${mine.filter(onSite).length} on site now`}</p>}
+        {mine.length > 0 && <button disabled={!shown.length} onClick={() => save(new Blob(['\ufeff', toCsv(shown, list)], { type: 'text/csv' }), `gatebook-${new Date().toISOString().slice(0, 10)}.csv`)}>
+          <Download aria-hidden size={18} />Export for Excel
+        </button>}
       </header>
 
       <div className="tools">
@@ -56,15 +60,12 @@ export function LogPage() {
           <input aria-label="Plate to write by hand" placeholder="Write one by hand" value={typed} maxLength={14} autoCapitalize="characters" autoComplete="off" spellCheck={false} onChange={(e) => setTyped(e.target.value.toUpperCase())} />
           <button disabled={!/[A-Z0-9]/.test(typed)}><Plus aria-hidden size={18} />Write</button>
         </form>
-        <button disabled={!shown.length} onClick={() => save(new Blob(['\ufeff', toCsv(shown, list)], { type: 'text/csv' }), `gatebook-${new Date().toISOString().slice(0, 10)}.csv`)}>
-          <Download aria-hidden size={18} />Export for Excel
-        </button>
       </div>
 
       {!loaded ? null : !mine.length ? (
-        <p className="empty big">Nothing written yet. <a href="#gate">Start the camera at the gate</a>, or write a plate by hand above.</p>
+        <div className="blank"><TaxiMark /><h2>Nothing written yet.</h2><p><a href="#gate">Start the camera at the gate</a>, or write a plate by hand above. Each car gets a line here.</p></div>
       ) : !shown.length ? (
-        <p className="empty big">No visit matches. Look-alike characters such as 0 and D are already allowed for, so try fewer characters.</p>
+        <div className="blank"><h2>No visit matches</h2><p>Look-alike characters such as 0 and D are already allowed for, so try fewer characters.</p></div>
       ) : (
         [...days].map(([day, rows]) => (
           <section key={day} className="day">

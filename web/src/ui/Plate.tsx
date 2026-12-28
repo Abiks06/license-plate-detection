@@ -3,10 +3,11 @@ import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { store } from '../log/store';
 import type { Ground, PlateKind } from '../engine/types';
 
-type Props = { text: string; ground: Ground; kind?: PlateKind; chars?: number[]; size?: 'small' | 'medium' | 'large' };
+type Props = { text: string; ground: Ground; kind?: PlateKind; chars?: number[]; size?: 'small' | 'medium' | 'large' | 'huge' };
 
 /** Characters below this are underlined as worth a second look. */
 const DOUBT = 0.8;
+export const hasDoubt = (chars?: number[]) => !!chars?.some((c) => c < DOUBT);
 
 /** A reading, drawn as the plate it came from. */
 export function Plate({ text, ground, kind, chars, size = 'medium' }: Props) {

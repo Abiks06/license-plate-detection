@@ -39,6 +39,10 @@ export function LiveStage({ source, onSighting, onError, onEnd, onPace }: Props)
     const undo: (() => void)[] = [];
     const tracker = new Tracker();
     const call = handlers;
+    let car = 0; // which demo car is in the picture, so a reading isn't drawn over the next one
+    let carCame = 0;
+    let written = false; // the demo writes each car once, while it is still in the picture
+    let carRead = () => {};
     // A video's own clock decides the times written in the log, counted from the moment the file was saved.
     const base = source.kind === 'video' ? source.file.lastModified : 0;
     const el = video.current!;
@@ -53,7 +57,12 @@ export function LiveStage({ source, onSighting, onError, onEnd, onPace }: Props)
     async function open() {
       if (source.kind === 'demo') {
         const shots = await loadDemo();
-        if (live) undo.push(playDemo(canvas.current!, shots));
+        if (live) {
+          carCame = performance.now();
+          const demo = playDemo(canvas.current!, shots, () => { report(tracker.finish()); car++; carCame = performance.now(); written = false; setTracks([]); });
+          undo.push(demo.stop);
+          carRead = demo.read;
+        }
         setSize(DEMO_SIZE);
         return;
       }
@@ -98,11 +107,26 @@ export function LiveStage({ source, onSighting, onError, onEnd, onPace }: Props)
         }
         try {
           const now = moment();
+          const looked = car;
           const frame = await createImageBitmap(picture);
           const { plates, timing } = await engine.read(frame, 'live');
           if (!live) return;
-          report(tracker.update(plates, now));
-          setTracks([...tracker.tracks].filter((t) => t.lastSeen === now));
+          if (source.kind === 'demo' && (written || looked !== car)) {
+            await new Promise((r) => requestAnimationFrame(r));
+            continue;
+          }
+          const news = tracker.update(plates, now);
+          report(news);
+          const seen = [...tracker.tracks].filter((t) => t.lastSeen === now);
+          setTracks(seen);
+          if (source.kind === 'demo') {
+            if (news.length || seen.some((t) => t.settled)) carRead();
+            else if (now - carCame > 3400 && seen.some((t) => t.frames >= 6)) {
+              report(tracker.finish()); // a good look and still unsure: write it down to be checked
+              written = true;
+              carRead();
+            }
+          }
           call.current.onPace(timing.total);
         } catch (e) {
           if (!live) return;

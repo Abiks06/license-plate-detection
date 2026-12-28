@@ -10,7 +10,7 @@
 
 - **Keeps the log.** The first sight of a vehicle is written as *in*, the next as *out*. A car that waits at the barrier is one visit, not twenty.
 - **Reads from a camera, a video or a pile of photos.** Drop, paste or choose files. A video is read frame by frame, so no car is missed on a slow device.
-- **Knows who is expected and who isn't.** Put plates on a list, and the sign under the camera turns blue or red when they arrive. A plate that differs by one look-alike character is flagged as *possibly* listed.
+- **Knows who is expected and who isn't.** Put plates on a list, and the panel under the camera turns green or red when they arrive. The barrier drawn above it lifts, or stays shut for a blocked one. A plate that differs by one look-alike character is flagged as *possibly* listed.
 - **Says when it isn't sure.** Doubtful characters are underlined, and any plate can be corrected in place. Search allows for look-alikes, so `0` finds `D`.
 - **Hides plates in photos.** Plates are painted over with flat colour, so there is nothing to sharpen back.
 - **Exports to Excel,** and deletes old visits after a period you choose.
@@ -124,6 +124,6 @@ Gatebook began as the license plate detection model from my Research Methods gro
 - Test photos and demo: [Ghanaian License Plates](https://universe.roboflow.com/luther-eyandi/ghanaian-license-plates) (public domain).
 - Detector training photos: [Vehicle Registration Plates](https://universe.roboflow.com/augmented-startups/vehicle-registration-plates-trudk) (CC BY 4.0) and [Open Images V7](https://storage.googleapis.com/openimages/web/index.html) (annotations CC BY 4.0, photos mostly CC BY 2.0).
 - [Ultralytics YOLO11](https://github.com/ultralytics/ultralytics) (AGPL-3.0) for the detector; [fast-plate-ocr](https://github.com/ankandrew/fast-plate-ocr) (MIT) for the second reader and for labelling real plates.
-- Fonts: Overpass and Barlow (SIL Open Font License). Icons: Lucide (ISC).
+- Fonts: Gabarito, Figtree and Barlow (SIL Open Font License). Icons: Lucide (ISC).
 
 Licensed under [AGPL-3.0](LICENSE), as the detector requires.

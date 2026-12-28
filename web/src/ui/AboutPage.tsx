@@ -3,6 +3,7 @@ import { engine } from '../engine/client';
 import type { Models } from '../engine/types';
 import { useEngine } from './hooks';
 import { Plate } from './Plate';
+import { TaxiMark } from './Taxi';
 
 const pct = (v?: number) => (v === undefined ? '…' : `${(v * 100).toFixed(1)}%`);
 
@@ -16,10 +17,11 @@ export function AboutPage() {
 
   return (
     <article className="page about">
-      <header className="page-head"><h1>About Gatebook</h1></header>
-      <p className="lead">
-        At many gates someone writes car numbers in an exercise book. Gatebook keeps that book with a camera. It finds each number plate, straightens it, reads it, and writes down when the vehicle came and went.
-      </p>
+      <header className="page-head">
+        <h1>About Gatebook</h1>
+        <p>At many gates someone writes car numbers in an exercise book. Gatebook keeps that book with a camera. It finds each number plate, straightens it, reads it, and writes down when the vehicle came and went.</p>
+        <TaxiMark />
+      </header>
 
       <h2>Your plates stay with you</h2>
       <p>The camera picture is read on this device and then dropped. The log is saved in this browser only. There is no account and no server, and after the first visit it opens without a connection.</p>
@@ -37,10 +39,10 @@ export function AboutPage() {
 
       <h2>The plates it knows</h2>
       <ul className="formats">
-        <li><Plate text="GR 3966-21" ground="white" /><p>Since 2009: region, number, year of registration. Yellow plates are commercial vehicles.</p></li>
-        <li><Plate text="GR 672 H" ground="white" /><p>Before 2009: the last letter gives the year, from P for 1998 to Z for 2008.</p></li>
-        <li><Plate text="DV 7662 J" ground="white" /><p>DV plates, for vehicles that are not registered yet.</p></li>
-        <li><Plate text="GR 2224-AD" ground="white" /><p>The design the DVLA starts issuing on 1 February 2027. An office code, such as AD for Adenta, replaces the year. Gatebook learned it from drawings based on the published format, so it hasn’t been measured on real ones yet.</p></li>
+        <li><Plate text="GR 3966-21" ground="white" size="huge" /><p>Since 2009: region, number, year of registration. Yellow plates are commercial vehicles.</p></li>
+        <li><Plate text="GR 672 H" ground="white" size="huge" /><p>Before 2009: the last letter gives the year, from P for 1998 to Z for 2008.</p></li>
+        <li><Plate text="DV 7662 J" ground="white" size="huge" /><p>DV plates, for vehicles that are not registered yet.</p></li>
+        <li><Plate text="GR 2224-AD" ground="white" size="huge" /><p>The design the DVLA starts issuing on 1 February 2027. An office code, such as AD for Adenta, replaces the year. Gatebook learned it from drawings based on the published format, so it hasn’t been measured on real ones yet.</p></li>
       </ul>
       <p>Other countries’ plates are read as printed.</p>
 

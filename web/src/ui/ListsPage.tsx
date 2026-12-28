@@ -11,11 +11,11 @@ export function ListsPage() {
     <div className="page">
       <header className="page-head">
         <h1>Lists</h1>
-        <p>When a listed vehicle reaches the gate, the sign under the camera changes colour and says so.</p>
+        <p>When a listed vehicle reaches the gate, Gatebook says so at once: green for expected, red for blocked.</p>
       </header>
       <div className="lists">
-        <List name="expected" title="Expected" blurb="Residents, staff and visitors you know are coming." hint="Name or house, e.g. Block C" />
-        <List name="blocked" title="Blocked" blurb="Vehicles to stop. The gate sounds an alarm if sound is on." hint="Reason, e.g. unpaid clamp fee" />
+        <List name="expected" title="Expected" blurb="Residents, staff and visitors you know are coming." hint="e.g. Ama, Block C" />
+        <List name="blocked" title="Blocked" blurb="Vehicles to stop. The gate sounds an alarm if sound is on." hint="e.g. unpaid clamp fee" />
       </div>
     </div>
   );

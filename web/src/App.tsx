@@ -48,7 +48,7 @@ export function App() {
       </a>
       <header className="top">
         <a className="mark" href="#gate" aria-label="Gatebook, go to the gate">
-          <img src="/icon.svg" alt="" width="34" height="34" />
+          <img src="/icon.svg" alt="" width="40" height="40" />
           Gatebook
         </a>
         <nav aria-label="Main">
@@ -63,9 +63,9 @@ export function App() {
             );
           })}
         </nav>
-        <p className="engine" role="status">
+        <p className="engine" role="status" data-status={engine.status}>
           {engine.status === 'loading' && `Getting ready, ${Math.round(engine.progress * 100)}%`}
-          {engine.status === 'ready' && 'Reading on this device'}
+          {engine.status === 'ready' && 'Ready'}
           {engine.status === 'failed' && 'Reader unavailable'}
         </p>
       </header>

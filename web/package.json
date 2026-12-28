@@ -13,7 +13,8 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@fontsource-variable/overpass": "^6.0.1",
+    "@fontsource-variable/figtree": "^6.0.0",
+    "@fontsource-variable/gabarito": "^6.0.0",
     "@fontsource/barlow-semi-condensed": "^6.0.1",
     "lucide-react": "^1.96.0",
     "onnxruntime-web": "^1.31.1",
