@@ -19,6 +19,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
     for (const name of ['gate', 'log', 'lists', 'redact', 'about']) {
       await page.goto(`/#${name}`);
       await expect(page.locator('main h1:visible, main h1.sr').first()).toBeAttached();
+      // Measure colours at rest, not halfway through the menu's fade.
+      await page.evaluate(() => Promise.allSettled(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished)));
       const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
       expect(violations.map((v) => `${name}: ${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${name} fits`).toBeLessThanOrEqual(0);
