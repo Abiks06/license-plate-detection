@@ -4,8 +4,7 @@ import { describe, matches } from '../engine/grammar';
 import { store } from '../log/store';
 import { type GateMode, type Visit, duration, eventTime, lookUp, onSite, toCsv } from '../log/visits';
 import { clock, dayName, save, useBlobUrl, useBook, useNow } from './hooks';
-import { EditablePlate } from './Plate';
-import { TaxiMark } from './Taxi';
+import { BlankPlate, EditablePlate } from './Plate';
 import { toast } from './Toast';
 
 type Filter = 'all' | 'inside' | 'check';
@@ -63,7 +62,7 @@ export function LogPage() {
       </div>
 
       {!loaded ? null : !mine.length ? (
-        <div className="blank"><TaxiMark /><h2>Nothing written yet.</h2><p><a href="#gate">Start the camera at the gate</a>, or write a plate by hand above. Each car gets a line here.</p></div>
+        <div className="blank"><BlankPlate /><h2>Nothing written yet.</h2><p><a href="#gate">Start the camera at the gate</a>, or write a plate by hand above. Each vehicle gets a line here.</p></div>
       ) : !shown.length ? (
         <div className="blank"><h2>No visit matches</h2><p>Look-alike characters such as 0 and D are already allowed for, so try fewer characters.</p></div>
       ) : (
@@ -81,23 +80,25 @@ export function LogPage() {
 
       <section className="settings" aria-labelledby="settings">
         <h2 id="settings">How this log is kept</h2>
-        <label>
-          This gate is
-          <select value={settings.mode} onChange={(e) => void store.configure({ mode: e.target.value as GateMode })}>
-            <option value="both">both ways: first sight is in, the next is out</option>
-            <option value="in">entrance only</option>
-            <option value="out">exit only</option>
-          </select>
-        </label>
-        <label>
-          Delete visits after
-          <select value={settings.keepDays} onChange={(e) => void store.configure({ keepDays: Number(e.target.value) })}>
-            {[7, 30, 90, 365].map((d) => <option key={d} value={d}>{d === 365 ? 'a year' : `${d} days`}</option>)}
-            <option value={0}>never</option>
-          </select>
-        </label>
-        <p>A number plate can identify a person, so Ghana’s Data Protection Act may apply to this log. Keep visits only as long as you need them. The log lives in this browser and nowhere else.</p>
-        {mine.length > 0 && <button className="danger" onClick={() => remove(mine, `${mine.length} visits deleted.`)}><Trash2 aria-hidden size={18} />Delete the whole log</button>}
+        <div>
+          <label>
+            This gate is
+            <select value={settings.mode} onChange={(e) => void store.configure({ mode: e.target.value as GateMode })}>
+              <option value="both">both ways: first sight is in, the next is out</option>
+              <option value="in">entrance only</option>
+              <option value="out">exit only</option>
+            </select>
+          </label>
+          <label>
+            Delete visits after
+            <select value={settings.keepDays} onChange={(e) => void store.configure({ keepDays: Number(e.target.value) })}>
+              {[7, 30, 90, 365].map((d) => <option key={d} value={d}>{d === 365 ? 'a year' : `${d} days`}</option>)}
+              <option value={0}>never</option>
+            </select>
+          </label>
+          <p>A number plate can identify a person, so Ghana’s Data Protection Act may apply to this log. Keep visits only as long as you need them. The log lives in this browser and nowhere else.</p>
+          {mine.length > 0 && <button className="danger" onClick={() => remove(mine, `${mine.length} visits deleted.`)}><Trash2 aria-hidden size={18} />Delete the whole log</button>}
+        </div>
       </section>
     </div>
   );

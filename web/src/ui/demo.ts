@@ -39,7 +39,7 @@ export function playDemo(canvas: HTMLCanvasElement, shots: DemoShot[], onNext: (
     }
     const local = t - came;
     const shot = shots[n % shots.length], im = images[n % shots.length];
-    ctx.fillStyle = '#9cc4dc'; // cars fade through the sky, not through black
+    ctx.fillStyle = '#0f1013'; // the empty stage's own colour
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     if (!im.complete || !im.naturalWidth) return;
     // Drive in: from the whole photo to a closer view of the plate, with a little hand shake.

@@ -28,7 +28,7 @@ test('reads photos and writes them in the log, without sending anything anywhere
 
 test('the demo reads cars as they arrive, and leaves nothing behind', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Demo', exact: true }).click();
+  await page.getByRole('button', { name: 'Watch the demo' }).click();
   await expect(page.locator('.ticker li').first()).toBeVisible();
   await expect(page.locator('.sign .plate')).toBeVisible();
   await page.getByRole('button', { name: 'Stop demo' }).click();

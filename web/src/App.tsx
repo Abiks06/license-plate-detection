@@ -48,7 +48,7 @@ export function App() {
       </a>
       <header className="top">
         <a className="mark" href="#gate" aria-label="Gatebook, go to the gate">
-          <img src="/icon.svg" alt="" width="40" height="40" />
+          <img src="/icon.svg" alt="" width="28" height="28" />
           Gatebook
         </a>
         <nav aria-label="Main">

@@ -33,6 +33,11 @@ export function Plate({ text, ground, kind, chars, size = 'medium' }: Props) {
   );
 }
 
+/** An empty plate, for places where a reading will go. */
+export function BlankPlate({ covered }: { covered?: boolean }) {
+  return <span className="plate-blank" data-covered={covered || undefined} aria-hidden><i /><i /><i /></span>;
+}
+
 /** A plate in the log that can be corrected in place. */
 export function EditablePlate({ id, ...plate }: Props & { id: string }) {
   const [editing, setEditing] = useState(false);

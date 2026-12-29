@@ -153,12 +153,12 @@ export function LiveStage({ source, onSighting, onError, onEnd, onPace }: Props)
   }, [source]);
 
   return (
-    <div className="picture" style={{ aspectRatio: `${size.width} / ${size.height}`, '--ratio': size.width / size.height } as React.CSSProperties}>
+    <div className="picture" data-fill={source.kind === 'demo' || undefined} style={{ aspectRatio: `${size.width} / ${size.height}`, '--ratio': size.width / size.height } as React.CSSProperties}>
       {source.kind === 'demo' ? (
         <canvas ref={canvas} {...DEMO_SIZE} role="img" aria-label="Demo: photos of cars arriving at a gate" />
       ) : null}
       <video ref={video} muted playsInline hidden={source.kind === 'demo'} aria-label="What the camera sees" />
-      <Overlay {...size} marks={tracks.map((t) => ({ key: t.id, quad: t.quad, reading: t.reading, settled: t.settled }))} />
+      <Overlay {...size} fill={source.kind === 'demo'} marks={tracks.map((t) => ({ key: t.id, quad: t.quad, reading: t.reading, settled: t.settled }))} />
     </div>
   );
 }

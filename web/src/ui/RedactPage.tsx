@@ -3,7 +3,7 @@ import { type PointerEvent, useEffect, useRef, useState } from 'react';
 import type { Point, Quad } from '../engine/types';
 import { save } from './hooks';
 import { type ReadPhoto, readPhoto } from './photos';
-import { TaxiMark } from './Taxi';
+import { BlankPlate } from './Plate';
 
 /** A quad grown around its centre, so no edge of a character peeks out. */
 function grow(q: Quad, by: number): Point[] {
@@ -87,7 +87,7 @@ export function RedactPage() {
         <p>Cover the number plates in a photo before you share it. The saved copy also loses the hidden details phones add, such as where it was taken.</p>
       </header>
       <div className={photo ? 'tools' : 'blank'}>
-        {!photo && <><TaxiMark covered /><h2>Drop a photo here</h2><p>It stays on this device while Gatebook covers the plates.</p></>}
+        {!photo && <><BlankPlate covered /><h2>Drop a photo here</h2><p>It stays on this device while Gatebook covers the plates.</p></>}
         <button className={photo ? undefined : 'primary'} onClick={() => input.current?.click()}><ImagePlus aria-hidden size={18} />{photo ? 'Another photo' : 'Choose a photo'}</button>
         {photo && (
           <>

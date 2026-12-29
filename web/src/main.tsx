@@ -1,5 +1,4 @@
-import '@fontsource-variable/figtree/wght.css';
-import '@fontsource-variable/gabarito/wght.css';
+import '@fontsource-variable/mona-sans/wght.css';
 import '@fontsource/barlow-semi-condensed/600.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
