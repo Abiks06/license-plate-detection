@@ -106,7 +106,7 @@ input::placeholder { color: var(--soft); opacity: 1; }
 .controls { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .gate[data-welcome] { padding-top: clamp(20px, 4.5dvh, 56px); }
-.gate[data-welcome] .intro { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px clamp(32px, 6vw, 96px); padding-bottom: clamp(28px, 4.5dvh, 48px); }
+.gate[data-welcome] .intro { grid-template-columns: minmax(0, 1.25fr) minmax(26.5rem, 1fr); gap: 24px clamp(32px, 6vw, 96px); padding-bottom: clamp(28px, 4.5dvh, 48px); }
 .gate[data-welcome] h1 { font-size: clamp(2.5rem, 1.1rem + 3.9vw, 4.75rem); line-height: 1; letter-spacing: -0.04em; max-width: 11em; }
 .gate[data-welcome] .lead { flex-direction: column; align-items: flex-start; gap: 20px; }
 .gate[data-welcome] .lead p { max-width: 46ch; font-size: 1.0625rem; text-wrap: pretty; }
